@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { resolveLocalized } from '../data/localize'
+import { incidentTitle, resolveLocalized } from '../data/localize'
 import {
   alignmentAt,
   countriesActiveAt,
@@ -17,7 +17,7 @@ import { ww2Dataset } from '../data/ww2Dataset'
 import { buildEarthCanvas, lonLatToMapFraction } from '../geo/earthMap'
 import { useLocale } from '../shared/i18n/useLocale'
 import { useT } from '../shared/i18n/translate'
-import { useAppStore } from '../state/appStore'
+import { pinsShown, useAppStore } from '../state/appStore'
 
 type View = { x: number; y: number; scale: number }
 
@@ -42,6 +42,7 @@ export function FlatMap() {
   const selectIncident = useAppStore((s) => s.selectIncident)
   const setHoveredCountry = useAppStore((s) => s.setHoveredCountry)
   const setHoveredIncident = useAppStore((s) => s.setHoveredIncident)
+  const shownPins = pinsShown(useAppStore((s) => s.pinFilter))
 
   const year = yearFromFraction(time)
   const active = useMemo(() => countriesActiveAt(year, metric), [year, metric])
@@ -150,7 +151,7 @@ export function FlatMap() {
           )}
 
           <div className="flat-map-pins">
-            {pins.map(({ c, point, sizeT, x, y, side }) => {
+            {shownPins.countries && pins.map(({ c, point, sizeT, x, y, side }) => {
               const selected = selectedCountryId === c.id
               const hovered = hoveredCountryId === c.id
               const unsure = point.certainty === 'unsure'
@@ -181,7 +182,7 @@ export function FlatMap() {
               )
             })}
 
-            {incidents.map((inc) => {
+            {shownPins.incidents && incidents.map((inc) => {
               const { x, y } = lonLatToMapFraction(inc.lon, inc.lat)
               const selected = selectedIncidentId === inc.id
               const hovered = hoveredIncidentId === inc.id
@@ -191,8 +192,8 @@ export function FlatMap() {
                   type="button"
                   className={`map-pin map-pin-incident ${selected ? 'selected' : ''} ${hovered ? 'hovered' : ''}`}
                   style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
-                  title={`${resolveLocalized(inc.title, locale).text} · ${inc.date}`}
-                  aria-label={t('incidentPin', { name: resolveLocalized(inc.title, locale).text })}
+                  title={`${resolveLocalized(incidentTitle(inc), locale).text} · ${inc.date}`}
+                  aria-label={t('incidentPin', { name: resolveLocalized(incidentTitle(inc), locale).text })}
                   onClick={(e) => {
                     e.stopPropagation()
                     selectIncident(inc.id)
@@ -216,7 +217,7 @@ export function FlatMap() {
                 {focusC
                   ? resolveLocalized(focusC.name, locale).text
                   : focusI
-                    ? resolveLocalized(focusI.title, locale).text
+                    ? resolveLocalized(incidentTitle(focusI), locale).text
                     : ''}
               </strong>
               <span>

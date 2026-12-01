@@ -35,9 +35,9 @@ export const lessons: Lesson[] = [
       zhHantReviewed: true,
     },
     prompt: {
-      en: 'Open Sources and compare this pin’s date with the scrubber. What does the cited Britannica timeline establish about the Marco Polo Bridge Incident, and which nearby metrics stay labeled unsure?',
+      en: 'Open Sources and compare this pin’s date with the date on the timeline. What does the cited Britannica timeline establish about the Marco Polo Bridge Incident, and which nearby metrics stay labeled unsure?',
       zhHant:
-        '打開資料來源，把這枚地圖釘的日期和時間軸對一下。Britannica 年表對七七事變/盧溝橋事變確立了什麼？附近哪些指標仍標為 unsure？',
+        '打開資料來源，把這枚地圖釘的日期和時間軸上的日期對一下。Britannica 年表對七七事變/盧溝橋事變確立了什麼？附近哪些指標仍標為 unsure？',
       zhHantReviewed: true,
     },
   },
@@ -52,9 +52,9 @@ export const lessons: Lesson[] = [
       zhHantReviewed: true,
     },
     prompt: {
-      en: 'Using the incident’s listed sources, what date does this atlas give for the invasion, and what do the evidence badges say about country metrics at that scrubber date?',
+      en: 'Using the incident’s listed sources, what date does this atlas give for the invasion, and what do the evidence badges say about country metrics at that date on the timeline?',
       zhHant:
-        '依這個事件列出的資料來源，本圖給這次入侵的日期是什麼？在該時間軸日期，國家指標的證據標記說了什麼？',
+        '依這個事件列出的資料來源，本圖給這次入侵的日期是什麼？在時間軸上的該日期，國家指標的證據標記說了什麼？',
       zhHantReviewed: true,
     },
   },
@@ -86,9 +86,9 @@ export const lessons: Lesson[] = [
       zhHantReviewed: true,
     },
     prompt: {
-      en: 'This stop uses the atlas incident for the 1942–43 battle. Compare its date with the scrubber and note which metric points are anchors and which are estimated.',
+      en: 'This stop uses the atlas incident for the 1942–43 battle. Compare its date with the date on the timeline and note which metric points are anchors and which are estimated.',
       zhHant:
-        '這一站使用圖上已有的 1942–43 年戰役事件。把事件日期和時間軸對一下，並分辨哪些指標點是錨點、哪些是推估。',
+        '這一站使用圖上已有的 1942–43 年戰役事件。把事件日期和時間軸上的日期對一下，並分辨哪些指標點是錨點、哪些是推估。',
       zhHantReviewed: true,
     },
   },

@@ -11,7 +11,7 @@ import { useLocale, type Locale } from '../shared/i18n'
 import { DEFAULT_T } from '../data/timeScale'
 import { people } from '../data/people'
 import { ww2Dataset } from '../data/ww2Dataset'
-import { useAppStore, type AtlasView } from './appStore'
+import { DEFAULT_INCIDENT_ID, useAppStore, type AtlasView } from './appStore'
 import { hasWebGL } from './capabilities'
 import type { DetailLevel, MetricKey } from '../data/types'
 
@@ -52,8 +52,15 @@ const fields: { [K in keyof AtlasQuery]: FieldCodec<AtlasQuery[K]> } = {
       Math.abs(value - DEFAULT_T) < 0.0005 ? null : String(Math.round(value * 1000) / 1000),
   },
   sel: {
-    parse: (raw) => (/^[cip]:[a-z0-9-]+$/i.test(raw) ? raw : undefined),
-    serialize: (value) => (value ? value : null),
+    parse: (raw) => {
+      if (raw === 'none') return 'none'
+      return /^[cip]:[a-z0-9-]+$/i.test(raw) ? raw : undefined
+    },
+    serialize: (value) => {
+      if (!value) return 'none'
+      if (value === `i:${DEFAULT_INCIDENT_ID}`) return null
+      return value
+    },
   },
   layers: {
     ...oneOf(METRICS),
@@ -146,15 +153,23 @@ function validateSelection(sel: string | undefined) {
 }
 
 function applySelection(sel: string | undefined) {
+  if (sel === 'none') {
+    useAppStore.setState({
+      selectedCountryId: null,
+      selectedIncidentId: null,
+      selectedPersonId: null,
+    })
+    return
+  }
   const country = sel?.startsWith('c:') ? sel.slice(2) : null
-  const incident = sel?.startsWith('i:') ? sel.slice(2) : null
+  const incident = sel?.startsWith('i:') ? sel.slice(2) : sel == null ? DEFAULT_INCIDENT_ID : null
   const person = sel?.startsWith('p:') ? sel.slice(2) : null
   useAppStore.setState({
     selectedCountryId: country,
     selectedIncidentId: incident,
     selectedPersonId: person,
   })
-  validateSelection(sel)
+  validateSelection(sel ?? `i:${DEFAULT_INCIDENT_ID}`)
 }
 
 export function applyUrlToStore() {

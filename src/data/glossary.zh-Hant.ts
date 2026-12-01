@@ -49,3 +49,8 @@ const byEnglish = new Map(glossaryZhHant.map((entry) => [entry.en, entry]))
 export function glossaryForEnglish(en: string): GlossaryEntry | undefined {
   return byEnglish.get(en)
 }
+
+/** Reviewed term for one incident id. Other incidents stay untranslated. */
+export function glossaryForIncident(id: string): GlossaryEntry | undefined {
+  return glossaryZhHant.find((entry) => entry.zhHantReviewed && entry.incidentIds.includes(id))
+}

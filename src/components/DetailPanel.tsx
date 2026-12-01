@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { incidentIsGraphic } from '../data/graphicContent'
+import { incidentTitle } from '../data/localize'
 import { adaptIncident, adaptMetricPoint, adaptPerson, metricStoredUnsure } from '../data/evidenceAdapt'
 import { ww2Dataset } from '../data/ww2Dataset'
 import { incidentExternalLinks } from '../data/incidentLinks'
@@ -79,6 +80,7 @@ function IncidentBody({
   opened: boolean
   onOpen: () => void
 }) {
+  const t = useT()
   const graphic = incidentIsGraphic(incidentId)
   if (!graphic) {
     return (
@@ -96,9 +98,11 @@ function IncidentBody({
         </p>
         {detail === 'deep' ? (
           <button type="button" className="content-note" onClick={onOpen}>
-            內容提示：涉及戰爭暴行 / Content note: wartime atrocities
+            {t('graphicContentNote')}
           </button>
-        ) : null}
+        ) : (
+          <p className="hint muted">{t('graphicContentNote')}</p>
+        )}
       </>
     )
   }
@@ -234,7 +238,7 @@ export function DetailPanel() {
           <div>
             <p className="kind-chip kind-incident">{t('criticalIncident')}</p>
             <h2>
-              <Localized value={incident.title} />
+              <Localized value={incidentTitle(incident)} />
             </h2>
           </div>
           <button type="button" className="ghost" onClick={() => selectIncident(null)}>
@@ -261,7 +265,9 @@ export function DetailPanel() {
           opened={graphicOpen === incident.id}
           onOpen={() => setGraphicOpen(incident.id)}
         />
-        <p className="hint muted">{t('detailDeepens', { detail: detailText })}</p>
+        {incidentIsGraphic(incident.id) ? null : (
+          <p className="hint muted">{t('detailDeepens', { detail: detailText })}</p>
+        )}
 
         <h3>{t('peopleInvolved')}</h3>
         {folks.length === 0 ? (
@@ -435,7 +441,7 @@ export function DetailPanel() {
                       setTime(Math.min(1, Math.max(0, (y - start) / (end - start))))
                     }}
                   >
-                    {inc.date} — <Localized value={inc.title} />
+                    {inc.date} — <Localized value={incidentTitle(inc)} />
                   </button>
                   {inc.certainty === 'unsure' && <span className="badge">unsure</span>}
                   <span className="related-ext">
