@@ -9,7 +9,7 @@ export const incidents: Incident[] = [
     title: { en: 'Marco Polo Bridge Incident' },
     lat: 39.8,
     lon: 116.2,
-    minDetail: 'standard',
+    minDetail: 'overview',
     summaryOverview: { en: 'Fighting near Beijing widens the Second Sino-Japanese War (Asian prelude to global WWII).' },
     summaryStandard: { en: 'A clash at the Marco Polo Bridge escalates into full-scale war between Japan and China — often treated as the Asian prelude to WWII.' },
     summaryDeep: { en: 'On 7 July 1937, Japanese and Chinese troops clash near Wanping. Within weeks Japan seizes Beijing–Tianjin and pushes south. Historians often date the Asian theatre from this incident, while European WWII is conventionally dated from September 1939.' },

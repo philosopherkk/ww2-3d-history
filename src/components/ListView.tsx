@@ -1,3 +1,4 @@
+import { incidentTitle } from '../data/localize'
 import { adaptIncident, adaptMetricPoint, metricStoredUnsure } from '../data/evidenceAdapt'
 import {
   countriesActiveAt,
@@ -77,6 +78,7 @@ export function ListView() {
                     <EvidenceBadge
                       level={adaptMetricPoint(nearest, metric).level}
                       storedUnsure={metricStoredUnsure(nearest)}
+                      compact
                     />
                   ) : (
                     '—'
@@ -114,12 +116,13 @@ export function ListView() {
             >
               <td>{incident.date}</td>
               <th scope="row">
-                <Localized value={incident.title} />
+                <Localized value={incidentTitle(incident)} />
               </th>
               <td>
                 <EvidenceBadge
                   level={adaptIncident(incident).level}
                   storedUnsure={incident.certainty === 'unsure'}
+                  compact
                 />
               </td>
             </tr>

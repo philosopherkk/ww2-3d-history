@@ -1,4 +1,5 @@
 import { adaptIncident, adaptMetricPoint, metricStoredUnsure } from '../data/evidenceAdapt'
+import { incidentTitle, resolveLocalized } from '../data/localize'
 import { getPerson } from '../data/people'
 import { dateLabelFromFraction, metricAtYear, metricLabel, yearFromFraction } from '../data/selectors'
 import { ww2Dataset } from '../data/ww2Dataset'
@@ -19,7 +20,7 @@ const METRICS: MetricKey[] = [
 
 /** Screen-hidden sheet: date, selection, values with evidence labels, sources. */
 export function PrintSummary() {
-  useLocale((s) => s.locale)
+  const locale = useLocale((s) => s.locale)
   const time = useAppStore((s) => s.time)
   const metric = useAppStore((s) => s.metric)
   const countryId = useAppStore((s) => s.selectedCountryId)
@@ -32,7 +33,7 @@ export function PrintSummary() {
   const name = person
     ? enOf(person.name)
     : incident
-      ? enOf(incident.title)
+      ? resolveLocalized(incidentTitle(incident), locale).text
       : country
         ? enOf(country.name)
         : '—'

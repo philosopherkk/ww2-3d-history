@@ -1,3 +1,4 @@
+import { incidentTitle } from '../data/localize'
 import { adaptIncident } from '../data/evidenceAdapt'
 import { EvidenceBadge } from '../shared/evidence'
 import { Localized } from './Localized'
@@ -41,7 +42,7 @@ export function Timeline() {
               >
                 <span className="inc-date">{inc.date}</span>
                 <span className="inc-title">
-                  <Localized value={inc.title} />
+                  <Localized value={incidentTitle(inc)} />
                 </span>
                 <EvidenceBadge
                   level={adaptIncident(inc).level}

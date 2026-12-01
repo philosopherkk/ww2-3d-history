@@ -41,6 +41,32 @@ describe('evidence display', () => {
     }
   })
 
+  it('keeps stored unsure and shows approximate as estimated', () => {
+    const approximate = adaptMetricPoint(
+      {
+        year: 1940,
+        value: 1,
+        unit: 'bn 1990 Int$',
+        certainty: 'approximate',
+        provenance: 'anchor',
+        sourceIds: ['maddison'],
+      },
+      'economicPower',
+    )
+    expect(approximate.level).toBe('estimated')
+    const unsure = adaptMetricPoint(
+      {
+        year: 1940,
+        value: 1,
+        unit: 'bn 1990 Int$',
+        certainty: 'unsure',
+        provenance: 'anchor',
+      },
+      'economicPower',
+    )
+    expect(unsure.level).toBe('unsure')
+  })
+
   it('never displays interpolated or held points as sourced', () => {
     const metrics = Object.keys(ww2Dataset.metricLabels) as MetricKey[]
     let checked = 0

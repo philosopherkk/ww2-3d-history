@@ -6,7 +6,7 @@ import { useLocale } from '../shared/i18n/useLocale'
 import { useT } from '../shared/i18n/translate'
 import type { Locale } from '../shared/i18n/types'
 import { copyCurrentLink } from '../shared/urlState'
-import { useAppStore, type AtlasView } from '../state/appStore'
+import { useAppStore, type AtlasView, type PinFilter } from '../state/appStore'
 
 const METRICS: MetricKey[] = [
   'economicPower',
@@ -26,11 +26,13 @@ export function Controls() {
   const metric = useAppStore((s) => s.metric)
   const detail = useAppStore((s) => s.detail)
   const view = useAppStore((s) => s.view)
+  const pinFilter = useAppStore((s) => s.pinFilter)
   const setTime = useAppStore((s) => s.setTime)
   const setPlaying = useAppStore((s) => s.setPlaying)
   const setMetric = useAppStore((s) => s.setMetric)
   const setDetail = useAppStore((s) => s.setDetail)
   const setView = useAppStore((s) => s.setView)
+  const setPinFilter = useAppStore((s) => s.setPinFilter)
   const setShowSources = useAppStore((s) => s.setShowSources)
 
   return (
@@ -127,6 +129,17 @@ export function Controls() {
                 {detailName(d, t)}
               </option>
             ))}
+          </select>
+        </label>
+        <label>
+          {t('pinFilter')}
+          <select
+            value={pinFilter}
+            onChange={(e) => setPinFilter(e.target.value as PinFilter)}
+          >
+            <option value="both">{t('pinBoth')}</option>
+            <option value="countries">{t('pinCountries')}</option>
+            <option value="incidents">{t('pinIncidents')}</option>
           </select>
         </label>
       </div>

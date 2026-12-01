@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { measuredValueText } from './display'
+import { measuredValueText, reviewDisplay } from './display'
 
 describe('measuredValueText', () => {
   it('includes unit on disputed ranges', () => {
@@ -15,5 +15,28 @@ describe('measuredValueText', () => {
     const text = measuredValueText({ level: 'unverified' }, 'en')
     expect(text.length).toBeGreaterThan(0)
     expect(text).not.toBe('')
+  })
+})
+
+describe('reviewDisplay', () => {
+  it('does not mark a missing review date unverified when citations are listed', () => {
+    expect(
+      reviewDisplay({
+        level: 'estimated',
+        sources: ['Maddison Project Database'],
+      }),
+    ).toEqual({ kind: 'omitted' })
+  })
+
+  it('marks the review unverified only when there is no source', () => {
+    expect(reviewDisplay({ level: 'unverified' })).toEqual({ kind: 'unverified' })
+    expect(reviewDisplay({ level: 'unverified', sources: [] })).toEqual({ kind: 'unverified' })
+  })
+
+  it('shows a stored review date', () => {
+    expect(reviewDisplay({ level: 'sourced', lastReviewed: '2020-01-01', sources: ['Britannica'] })).toEqual({
+      kind: 'date',
+      text: '2020-01-01',
+    })
   })
 })

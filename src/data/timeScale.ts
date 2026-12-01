@@ -6,7 +6,8 @@ export const END = 1945 + 8 / 12 + 2 / 365.25
 
 const SPAN = END - START
 
-export const DEFAULT_T = tFromDate(1939, 9, 1)
+/** First open with no URL state: 7 July 1937, the Marco Polo Bridge Incident. */
+export const DEFAULT_T = tFromDate(1937, 7, 7)
 
 export function calendarYear(year: number, month: number, day = 1): number {
   return year + (month - 1) / 12 + (day - 1) / 365.25

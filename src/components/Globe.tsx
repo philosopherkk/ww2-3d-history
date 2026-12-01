@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { useEffect, useMemo, useState } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls, Stars, Html } from '@react-three/drei'
 import * as THREE from 'three'
 import {
@@ -18,10 +18,10 @@ import { BorderNotice } from './BorderNotice'
 import { MetricEvidenceLine } from './MetricEvidenceLine'
 import { ww2Dataset } from '../data/ww2Dataset'
 import { buildEarthTexture } from '../geo/earthMap'
-import { resolveLocalized } from '../data/localize'
+import { incidentTitle, resolveLocalized } from '../data/localize'
 import { useLocale } from '../shared/i18n/useLocale'
 import { useT } from '../shared/i18n/translate'
-import { useAppStore } from '../state/appStore'
+import { pinsShown, useAppStore } from '../state/appStore'
 import type { Country, Incident } from '../data/types'
 
 const R = 2.2
@@ -43,47 +43,22 @@ function surfacePose(lat: number, lon: number, radius: number) {
   return { position: [x, y, z] as [number, number, number], quaternion: quat }
 }
 
-function Earth() {
-  const [map, setMap] = useState<THREE.Texture | null>(null)
-  const [mapError, setMapError] = useState(false)
-  const mapRef = useRef<THREE.Texture | null>(null)
+function Earth({ map }: { map: THREE.Texture }) {
+  const gl = useThree((s) => s.gl)
+  const invalidate = useThree((s) => s.invalidate)
 
   useEffect(() => {
-    let alive = true
-    buildEarthTexture(2048)
-      .then((tex) => {
-        if (!alive) {
-          tex.dispose()
-          return
-        }
-        mapRef.current = tex
-        setMap(tex)
-      })
-      .catch((err) => {
-        console.warn(err)
-        if (alive) setMapError(true)
-      })
-    return () => {
-      alive = false
-      mapRef.current?.dispose()
-      mapRef.current = null
-    }
-  }, [])
+    map.anisotropy = gl.capabilities.getMaxAnisotropy()
+    map.colorSpace = THREE.SRGBColorSpace
+    map.needsUpdate = true
+    invalidate()
+  }, [gl, invalidate, map])
 
   return (
     <mesh>
       <sphereGeometry args={[R, 64, 64]} />
-      <meshStandardMaterial
-        map={map ?? undefined}
-        color={map ? '#ffffff' : mapError ? '#3a1010' : '#1a3a52'}
-        roughness={0.9}
-        metalness={0.04}
-      />
-      {mapError && (
-        <Html center>
-          <span className="globe-texture-error">Basemap failed to load</span>
-        </Html>
-      )}
+      {/* Unlit, so the shared equirectangular basemap is not shaded into a grey sphere. */}
+      <meshBasicMaterial map={map} toneMapped={false} />
     </mesh>
   )
 }
@@ -313,7 +288,7 @@ function IncidentMarker({ incident }: { incident: Incident }) {
         >
           <MarkerLabel
             kind="incident"
-            title={resolveLocalized(incident.title, locale).text}
+            title={resolveLocalized(incidentTitle(incident), locale).text}
             lines={[
               incident.date,
               t('scrubberLine', { date: dateLabelFromFraction(time) }),
@@ -326,13 +301,15 @@ function IncidentMarker({ incident }: { incident: Incident }) {
   )
 }
 
-function SceneContent() {
+function SceneContent({ map }: { map: THREE.Texture }) {
   const reduceMotion =
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const time = useAppStore((s) => s.time)
   const detail = useAppStore((s) => s.detail)
   const year = yearFromFraction(time)
   const metric = useAppStore((s) => s.metric)
+  const pinFilter = useAppStore((s) => s.pinFilter)
+  const shownPins = pinsShown(pinFilter)
   const incidents = useMemo(() => incidentsVisible(detail, year), [detail, year])
   const active = useMemo(() => countriesActiveAt(year, metric), [year, metric])
 
@@ -342,14 +319,11 @@ function SceneContent() {
       <directionalLight position={[5, 3, 2]} intensity={1.15} />
       <directionalLight position={[-3, -1, -2]} intensity={0.3} />
       <Stars radius={80} depth={40} count={reduceMotion ? 400 : 2200} factor={3} saturation={0} fade speed={reduceMotion ? 0 : 0.4} />
-      <Earth />
+      <Earth map={map} />
       <Atmosphere />
-      {active.map((c) => (
-        <CountryMarker key={c.id} country={c} year={year} />
-      ))}
-      {incidents.map((i) => (
-        <IncidentMarker key={i.id} incident={i} />
-      ))}
+      {shownPins.countries &&
+        active.map((c) => <CountryMarker key={c.id} country={c} year={year} />)}
+      {shownPins.incidents && incidents.map((i) => <IncidentMarker key={i.id} incident={i} />)}
       <OrbitControls
         enablePan
         enableZoom
@@ -405,7 +379,7 @@ function SelectionHud() {
       <div className="globe-hud globe-hud--focus">
         <span className="globe-hud-kind">{c ? t('countryEntity') : t('incidentKind')}</span>
         <strong>
-          {c ? resolveLocalized(c.name, locale).text : inc ? resolveLocalized(inc.title, locale).text : ''}
+          {c ? resolveLocalized(c.name, locale).text : inc ? resolveLocalized(incidentTitle(inc), locale).text : ''}
         </strong>
         <span>
           {dateLabelFromFraction(time)}
@@ -424,17 +398,49 @@ function SelectionHud() {
 
 export function Globe() {
   const t = useT()
+  const [map, setMap] = useState<THREE.Texture | null>(null)
+  const [mapError, setMapError] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    let tex: THREE.Texture | null = null
+    buildEarthTexture(2048)
+      .then((texture) => {
+        if (!alive) {
+          texture.dispose()
+          return
+        }
+        tex = texture
+        setMap(texture)
+      })
+      .catch((err) => {
+        console.warn(err)
+        if (alive) setMapError(true)
+      })
+    return () => {
+      alive = false
+      tex?.dispose()
+    }
+  }, [])
+
   return (
     <div className="globe-wrap">
-      <Canvas
-        camera={{ position: [0, 1.2, 5.2], fov: 42 }}
-        dpr={[1, 1.5]}
-        frameloop="demand"
-        aria-label={t('mapAlt')}
-      >
-        <color attach="background" args={['#0b1220']} />
-        <SceneContent />
-      </Canvas>
+      {map ? (
+        <Canvas
+          camera={{ position: [0, 1.2, 5.2], fov: 42 }}
+          dpr={[1, 1.5]}
+          frameloop="demand"
+          gl={{ antialias: true, toneMapping: THREE.NoToneMapping, preserveDrawingBuffer: true }}
+          aria-label={t('mapAlt')}
+        >
+          <color attach="background" args={['#0b1220']} />
+          <SceneContent map={map} />
+        </Canvas>
+      ) : (
+        <p className="globe-loading" role="status">
+          {mapError ? t('globeError') : t('loadingMap')}
+        </p>
+      )}
       <BorderNotice />
       <SelectionHud />
     </div>

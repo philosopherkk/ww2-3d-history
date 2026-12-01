@@ -1,7 +1,27 @@
-import { measuredValueText } from './display'
+import { measuredValueText, reviewDisplay, type ReviewDisplay } from './display'
 import { EvidenceBadge } from './EvidenceBadge'
 import type { Measured } from './types'
 import './evidence.css'
+
+function LastReviewed({ review }: { review: ReviewDisplay }) {
+  switch (review.kind) {
+    case 'date':
+      return <>{review.text}</>
+    case 'omitted':
+      return <>—</>
+    case 'unverified':
+      return (
+        <>
+          {/* TODO(data): needs source — no citation is stored on this record */}
+          <EvidenceBadge level="unverified" />
+        </>
+      )
+    default: {
+      const _never: never = review
+      return _never
+    }
+  }
+}
 
 export function SourcePanel({ measured, onClose }: { measured: Measured; onClose: () => void }) {
   const range =
@@ -22,13 +42,7 @@ export function SourcePanel({ measured, onClose }: { measured: Measured; onClose
       ) : null}
       <p>Method / 方法: {measured.method ?? '—'}</p>
       <p>
-        Last reviewed / 最後複核:{' '}
-        {measured.lastReviewed ?? (
-          <>
-            {/* TODO(data): needs source — no last-reviewed date is stored on this record */}
-            <EvidenceBadge level="unverified" />
-          </>
-        )}
+        Last reviewed / 最後複核: <LastReviewed review={reviewDisplay(measured)} />
       </p>
       {measured.sources && measured.sources.length > 0 ? (
         <ul>
